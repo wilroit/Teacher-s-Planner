@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Еженедельник Репетитора</title>
+  <!-- Google Fonts: Unbounded & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Tone.js для звукового эффекта при отметке урока -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Unbounded', 'Montserrat', sans-serif;
+
+      --paper-card: rgba(255, 252, 247, 0.94);
+      --paper-elevated: #fffdfa;
+      --ink: #2c2220;
+      --ink-muted: #705e59;
+      --border: rgba(116, 82, 88, 0.22);
+      --accent: #a65c4a;
+      --accent-ink: #ffffff;
+      --today-bg: rgba(186, 138, 92, 0.14);
+      --today-border: #b87e4c;
+      --shadow: 0 4px 14px rgba(62, 42, 36, 0.08);
+      --nav-bg: rgba(252, 248, 242, 0.96);
+
+      /* Мягкие оттенки скрапбука */
+      --c-none-bg: rgba(255, 252, 247, 0.95);
+      --c-none-bd: rgba(116, 82, 88, 0.2);
+
+      --c-terra-bg: #f6e1dc;
+      --c-terra-bd: #cf8a7d;
+
+      --c-ochre-bg: #f7ecd2;
+      --c-ochre-bd: #d1ad63;
+
+      --c-sage-bg: #dfece3;
+      --c-sage-bd: #7ea88c;
+
+      --c-blue-bg: #dceaf7;
+      --c-blue-bd: #6b9ec9;
+    }
+
+    body.dark-theme {
+      --paper-card: rgba(39, 33, 30, 0.94);
+      --paper-elevated: #2e2623;
+      --ink: #f3eae2;
+      --ink-muted: #b8a69d;
+      --border: rgba(215, 185, 175, 0.18);
+      --accent: #d4826a;
+      --accent-ink: #1f1916;
+      --today-bg: rgba(212, 165, 108, 0.16);
+      --today-border: #d4a56c;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      --nav-bg: rgba(33, 28, 25, 0.96);
+
+      --c-none-bg: rgba(46, 39, 35, 0.95);
+      --c-none-bd: rgba(215, 185, 175, 0.18);
+
+      --c-terra-bg: rgba(166, 84, 72, 0.28);
+      --c-terra-bd: #cf8a7d;
+
+      --c-ochre-bg: rgba(176, 134, 62, 0.26);
+      --c-ochre-bd: #d4ad64;
+
+      --c-sage-bg: rgba(88, 134, 103, 0.28);
+      --c-sage-bd: #88b896;
+
+      --c-blue-bg: rgba(74, 122, 166, 0.3);
+      --c-blue-bd: #7bb0dc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      background-color: #f4eee6;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 48%),
+        radial-gradient(ellipse at 82% 76%, rgba(168, 148, 134, 0.18) 0%, rgba(168, 148, 134, 0) 52%),
+        linear-gradient(127deg, rgba(140, 120, 110, 0.08) 0%, rgba(255, 255, 255, 0.35) 28%, rgba(120, 100, 90, 0.09) 55%, rgba(255, 255, 255, 0.28) 78%, rgba(130, 110, 100, 0.07) 100%),
+        linear-gradient(to right, rgba(116, 82, 88, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(116, 82, 88, 0.24) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      background-attachment: fixed;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body.dark-theme {
+      background-color: #1f1b18;
+      background-image:
+        radial-gradient(ellipse at 18% 22%, rgba(255, 240, 225, 0.05) 0%, rgba(0, 0, 0, 0) 48%),
+        radial-gradient(ellipse at 82% 76%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 52%),
+        linear-gradient(127deg, rgba(0, 0, 0, 0.22) 0%, rgba(255, 255, 255, 0.03) 35%, rgba(0, 0, 0, 0.18) 65%, rgba(255, 255, 255, 0.02) 100%),
+        linear-gradient(to right, rgba(195, 160, 162, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(195, 160, 162, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    .app-container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    /* Верхняя компактная панель (без заголовка) */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 6px;
+      box-shadow: var(--shadow);
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .week-label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      background: var(--border);
+    }
+
+    .theme-btn {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    /* Карточка дня */
+    .day-card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .day-card.is-today {
+      background: var(--today-bg);
+      border: 2px dashed var(--today-border);
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .day-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-add-btn {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-elevated);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .mini-add-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mini-add-btn.btn-workout {
+      background: var(--c-blue-bg);
+      border-color: var(--c-blue-bd);
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .empty-day {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-style: italic;
+      padding: 2px 0;
+    }
+
+    /* Элемент расписания (урок / план / треня) */
+    .entry-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--c-none-bd);
+      background: var(--c-none-bg);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .entry-item:active {
+      transform: scale(0.99);
+    }
+
+    .entry-item.color-terra { background: var(--c-terra-bg); border-color: var(--c-terra-bd); }
+    .entry-item.color-ochre { background: var(--c-ochre-bg); border-color: var(--c-ochre-bd); }
+    .entry-item.color-sage  { background: var(--c-sage-bg);  border-color: var(--c-sage-bd); }
+    .entry-item.color-blue  { background: var(--c-blue-bg);  border-color: var(--c-blue-bd); }
+
+    .entry-item.is-done .entry-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--ink-muted);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 800;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .entry-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-title {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .entry-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-price {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Экраны */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Финансы */
+    .section-card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--paper-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Ученики и тарифы */
+    .student-row, .tariff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-elevated);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .student-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .student-price {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--nav-bg);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(166, 92, 74, 0.12);
+    }
+
+    .nav-btn span.nav-ico {
+      font-size: 18px;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 15, 13, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--paper-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    input[type="date"],
+    select {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .color-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .color-opt {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--c-none-bg);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .color-opt[data-color="terra"] { background: var(--c-terra-bg); border-color: var(--c-terra-bd); }
+    .color-opt[data-color="ochre"] { background: var(--c-ochre-bg); border-color: var(--c-ochre-bd); }
+    .color-opt[data-color="sage"]  { background: var(--c-sage-bg);  border-color: var(--c-sage-bd); }
+
+    .color-opt.selected {
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .tariff-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .tariff-chip {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--paper-card);
+      color: var(--ink);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-danger {
+      background: var(--c-terra-bg);
+      border-color: var(--c-terra-bd);
+      color: var(--ink);
+      flex: 0 0 auto;
+    }
+
+    /* Тост уведомлений */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--ink);
+      color: var(--paper-elevated);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Экран: Неделя -->
+    <section id="screenWeek" class="screen active">
+      <div class="top-bar">
+        <div class="week-nav">
+          <button class="icon-btn" id="prevWeekBtn" title="Предыдущая неделя">‹</button>
+          <div class="week-label" id="weekLabel">—</div>
+          <button class="icon-btn" id="nextWeekBtn" title="Следующая неделя">›</button>
+        </div>
+        <button class="theme-btn" id="themeToggle" title="Сменить тему">🌙</button>
+      </div>
+      <div id="weekDaysContainer"></div>
+    </section>
+
+    <!-- Экран: Финансы -->
+    <section id="screenFinance" class="screen">
+      <div class="section-card">
+        <h2 class="section-title">Сводка</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Текущая неделя</div>
+            <div class="stat-value" id="finWeekDone">0 ₽</div>
+            <div class="stat-sub" id="finWeekSub">0 ур.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Текущий месяц</div>
+            <div class="stat-value" id="finMonthDone">0 ₽</div>
+            <div class="stat-sub" id="finMonthSub">0 ур.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2 class="section-title">За период</h2>
+        <div class="form-row form-grid-2">
+          <div>
+            <label class="field-label" for="finFromDate">От</label>
+            <input type="date" id="finFromDate">
+          </div>
+          <div>
+            <label class="field-label" for="finToDate">До</label>
+            <input type="date" id="finToDate">
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Итого за выбранный период</div>
+          <div class="stat-value" id="finPeriodDone">0 ₽</div>
+          <div class="stat-sub" id="finPeriodSub">0 проведённых занятий</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Экран: Ученики и тарифы -->
+    <section id="screenStudents" class="screen">
+      <div class="section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h2 class="section-title" style="margin:0;">Ученики</h2>
+          <button class="mini-add-btn" id="addStudentBtn">+ ученик</button>
+        </div>
+        <div id="studentsList"></div>
+      </div>
+
+      <div class="section-card">
+        <h2 class="section-title">3 тарифа</h2>
+        <div id="tariffsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="screenWeek">
+      <span class="nav-ico">📅</span>
+      <span>Неделя</span>
+    </button>
+    <button class="nav-btn" data-screen="screenFinance">
+      <span class="nav-ico">💰</span>
+      <span>Финансы</span>
+    </button>
+    <button class="nav-btn" data-screen="screenStudents">
+      <span class="nav-ico">👥</span>
+      <span>Ученики</span>
+    </button>
+  </nav>
+
+  <!-- Модалка: Урок (без поля даты, только время) -->
+  <div class="modal-backdrop" id="lessonModal">
+    <div class="modal">
+      <h3 class="modal-title" id="lessonModalTitle">Новое занятие</h3>
+      <form id="lessonForm">
+        <div class="form-row">
+          <label class="field-label" for="lessonStudentSelect">Ученик</label>
+          <select id="lessonStudentSelect" required></select>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="lessonTimeInput">Время</label>
+          <input type="time" id="lessonTimeInput" value="15:00" required>
+        </div>
+        <div class="form-row" id="repeatCheckboxWrap">
+          <label class="checkbox-row">
+            <input type="checkbox" id="lessonRepeatCheck">
+            <span>Повторять каждую неделю</span>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field-label">Выделение цветом</label>
+          <div class="color-picker" id="lessonColorPicker">
+            <button type="button" class="color-opt selected" data-color="none">Обыч.</button>
+            <button type="button" class="color-opt" data-color="terra">Террак.</button>
+            <button type="button" class="color-opt" data-color="ochre">Охра</button>
+            <button type="button" class="color-opt" data-color="sage">Шалфей</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteLessonBtn" style="display:none;">Удалить</button>
+          <button type="button" class="btn" id="cancelLessonBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка: План / Треня (без поля даты, только время) -->
+  <div class="modal-backdrop" id="planModal">
+    <div class="modal">
+      <h3 class="modal-title" id="planModalTitle">Новый план</h3>
+      <form id="planForm">
+        <div class="form-row">
+          <label class="field-label" for="planTitleInput">Название</label>
+          <input type="text" id="planTitleInput" placeholder="Например, подготовить карточки" required>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="planTimeInput">Время</label>
+          <input type="time" id="planTimeInput" value="18:00">
+        </div>
+        <div class="form-row" id="planColorRow">
+          <label class="field-label">Выделение цветом</label>
+          <div class="color-picker" id="planColorPicker">
+            <button type="button" class="color-opt selected" data-color="none">Обыч.</button>
+            <button type="button" class="color-opt" data-color="terra">Террак.</button>
+            <button type="button" class="color-opt" data-color="ochre">Охра</button>
+            <button type="button" class="color-opt" data-color="sage">Шалфей</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deletePlanBtn" style="display:none;">Удалить</button>
+          <button type="button" class="btn" id="cancelPlanBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка: Ученик -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <h3 class="modal-title" id="studentModalTitle">Новый ученик</h3>
+      <form id="studentForm">
+        <div class="form-row">
+          <label class="field-label" for="studentNameInput">Имя ученика</label>
+          <input type="text" id="studentNameInput" placeholder="Например, Анна" required>
+        </div>
+        <div class="form-row">
+          <label class="field-label">Быстрый выбор из 3 тарифов</label>
+          <div class="tariff-chips" id="tariffChips"></div>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="studentPriceInput">Цена за занятие (₽)</label>
+          <input type="number" id="studentPriceInput" min="0" step="50" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteStudentBtn" style="display:none;">Удалить</button>
+          <button type="button" class="btn" id="cancelStudentBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка: Тариф -->
+  <div class="modal-backdrop" id="tariffModal">
+    <div class="modal">
+      <h3 class="modal-title">Изменить тариф</h3>
+      <form id="tariffForm">
+        <div class="form-row">
+          <label class="field-label" for="tariffNameInput">Название тарифа</label>
+          <input type="text" id="tariffNameInput" required>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="tariffPriceInput">Цена (₽)</label>
+          <input type="number" id="tariffPriceInput" min="0" step="50" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancelTariffBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'tutor_scrapbook_planner_v2';
+    const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+    let state = null;
+    let currentWeekOffset = 0;
+
+    // Контекст редактирования
+    let editingLessonId = null;
+    let activeLessonDate = null;
+    let selectedLessonColor = 'none';
+
+    let editingPlanId = null;
+    let activePlanDate = null;
+    let activePlanType = 'plan'; // 'plan' | 'workout'
+    let selectedPlanColor = 'none';
+
+    let editingStudentId = null;
+    let editingTariffIndex = null;
+
+    // Звук через Tone.js
+    let chimeSynth = null;
+    function playDoneSound() {
+      try {
+        if (typeof Tone === 'undefined') return;
+        if (Tone.context && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        if (!chimeSynth) {
+          chimeSynth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.18, sustain: 0, release: 0.2 }
+          }).toDestination();
+        }
+        chimeSynth.triggerAttackRelease('E6', '16n');
+      } catch (e) {}
+    }
+
+    function genId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMonday(offsetWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff + offsetWeeks * 7);
+      return mon;
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function createDemoData() {
+      const mon = getMonday(0);
+      const wed = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 2);
+      return {
+        theme: 'light',
+        tariffs: [
+          { name: 'Базовый', price: 1500 },
+          { name: 'Стандарт', price: 2000 },
+          { name: 'Интенсив', price: 2500 }
+        ],
+        students: [
+          { id: 'st1', name: 'Максим', price: 2000 },
+          { id: 'st2', name: 'Аня', price: 1500 }
+        ],
+        lessons: [
+          {
+            id: genId(),
+            studentId: 'st1',
+            studentName: 'Максим',
+            price: 2000,
+            date: toISO(mon),
+            time: '16:00',
+            done: false,
+            color: 'none',
+            seriesId: null
+          },
+          {
+            id: genId(),
+            studentId: 'st2',
+            studentName: 'Аня',
+            price: 1500,
+            date: toISO(wed),
+            time: '18:00',
+            done: true,
+            color: 'sage',
+            seriesId: null
+          }
+        ],
+        plans: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.plans)) parsed.plans = [];
+          if (!Array.isArray(parsed.lessons)) parsed.lessons = [];
+          if (!Array.isArray(parsed.students)) parsed.students = [];
+          if (!Array.isArray(parsed.tariffs) || parsed.tariffs.length < 3) {
+            parsed.tariffs = createDemoData().tariffs;
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return createDemoData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-theme', state.theme === 'dark');
+      document.getElementById('themeToggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    // Рендер недели
+    function renderWeek() {
+      const mon = getMonday(currentWeekOffset);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      document.getElementById('weekLabel').textContent =
+        `${mon.getDate()} ${MONTH_SHORT[mon.getMonth()]} — ${sun.getDate()} ${MONTH_SHORT[sun.getMonth()]}`;
+
+      const todayISO = toISO(new Date());
+      const container = document.getElementById('weekDaysContainer');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        const dateISO = toISO(d);
+        const isToday = dateISO === todayISO;
+
+        const dayLessons = state.lessons
+          .filter(l => l.date === dateISO)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const dayPlans = state.plans
+          .filter(p => p.date === dateISO)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        const card = document.createElement('div');
+        card.className = 'day-card' + (isToday ? ' is-today' : '');
+
+        const header = document.createElement('div');
+        header.className = 'day-header';
+
+        const title = document.createElement('div');
+        title.className = 'day-title';
+        title.textContent = `${DAY_NAMES[i]}, ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'day-actions';
+
+        const addLessonBtn = document.createElement('button');
+        addLessonBtn.className = 'mini-add-btn';
+        addLessonBtn.textContent = '+ урок';
+        addLessonBtn.addEventListener('click', () => openLessonModal(dateISO, null));
+
+        const addPlanBtn = document.createElement('button');
+        addPlanBtn.className = 'mini-add-btn';
+        addPlanBtn.textContent = '+ планы';
+        addPlanBtn.addEventListener('click', () => openPlanModal(dateISO, null, 'plan'));
+
+        const addWorkoutBtn = document.createElement('button');
+        addWorkoutBtn.className = 'mini-add-btn btn-workout';
+        addWorkoutBtn.textContent = '+ треня';
+        addWorkoutBtn.addEventListener('click', () => openPlanModal(dateISO, null, 'workout'));
+
+        actions.appendChild(addLessonBtn);
+        actions.appendChild(addPlanBtn);
+        actions.appendChild(addWorkoutBtn);
+        header.appendChild(title);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'items-list';
+
+        // Сначала уроки
+        dayLessons.forEach(lesson => {
+          const item = document.createElement('div');
+          const c = lesson.color && lesson.color !== 'none' ? ` color-${lesson.color}` : '';
+          item.className = `entry-item${c}${lesson.done ? ' is-done' : ''}`;
+
+          const check = document.createElement('button');
+          check.type = 'button';
+          check.className = 'check-btn' + (lesson.done ? ' checked' : '');
+          check.textContent = lesson.done ? '✓' : '';
+          check.addEventListener('click', (e) => {
+            e.stopPropagation();
+            lesson.done = !lesson.done;
+            saveState();
+            if (lesson.done) playDoneSound();
+            renderWeek();
+            renderFinance();
+          });
+
+          const body = document.createElement('div');
+          body.className = 'entry-body';
+          body.innerHTML = `
+            <div class="entry-title">${escapeHtml(lesson.studentName)}</div>
+            <div class="entry-meta">
+              <span>${lesson.time || ''}</span>
+              ${lesson.seriesId ? '<span>↻ повтор</span>' : ''}
+            </div>
+          `;
+
+          const price = document.createElement('div');
+          price.className = 'entry-price';
+          price.textContent = formatMoney(lesson.price);
+
+          item.appendChild(check);
+          item.appendChild(body);
+          item.appendChild(price);
+          item.addEventListener('click', () => openLessonModal(dateISO, lesson.id));
+          list.appendChild(item);
+        });
+
+        // Планы и тренировки (без галочки)
+        dayPlans.forEach(plan => {
+          const isWorkout = plan.type === 'workout';
+          const colorClass = isWorkout
+            ? ' color-blue'
+            : (plan.color && plan.color !== 'none' ? ` color-${plan.color}` : '');
+          const item = document.createElement('div');
+          item.className = `entry-item${colorClass}`;
+
+          const body = document.createElement('div');
+          body.className = 'entry-body';
+          body.innerHTML = `
+            <div class="entry-title">${escapeHtml(plan.title)}</div>
+            ${plan.time ? `<div class="entry-meta"><span>${plan.time}</span></div>` : ''}
+          `;
+
+          item.appendChild(body);
+          item.addEventListener('click', () => openPlanModal(dateISO, plan.id, plan.type || 'plan'));
+          list.appendChild(item);
+        });
+
+        if (dayLessons.length === 0 && dayPlans.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-day';
+          empty.textContent = 'Свободный день';
+          list.appendChild(empty);
+        }
+
+        card.appendChild(list);
+        container.appendChild(card);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Модалка: Урок
+    function openLessonModal(dateISO, lessonId) {
+      if (state.students.length === 0) {
+        showToast('Сначала добавь ученика во вкладке «Ученики»');
+        return;
+      }
+      activeLessonDate = dateISO;
+      editingLessonId = lessonId;
+
+      const sel = document.getElementById('lessonStudentSelect');
+      sel.innerHTML = state.students
+        .map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${formatMoney(s.price)}</option>`)
+        .join('');
+
+      const delBtn = document.getElementById('deleteLessonBtn');
+      const repWrap = document.getElementById('repeatCheckboxWrap');
+
+      if (lessonId) {
+        const l = state.lessons.find(x => x.id === lessonId);
+        if (!l) return;
+        document.getElementById('lessonModalTitle').textContent = 'Редактировать занятие';
+        sel.value = l.studentId;
+        document.getElementById('lessonTimeInput').value = l.time || '15:00';
+        selectedLessonColor = l.color || 'none';
+        repWrap.style.display = 'none';
+        delBtn.style.display = 'inline-block';
+      } else {
+        document.getElementById('lessonModalTitle').textContent = 'Новое занятие';
+        document.getElementById('lessonTimeInput').value = '15:00';
+        document.getElementById('lessonRepeatCheck').checked = false;
+        selectedLessonColor = 'none';
+        repWrap.style.display = 'block';
+        delBtn.style.display = 'none';
+      }
+      updateColorPickerUI('lessonColorPicker', selectedLessonColor);
+      document.getElementById('lessonModal').classList.add('open');
+    }
+
+    // Модалка: План / Треня
+    function openPlanModal(dateISO, planId, type) {
+      activePlanDate = dateISO;
+      editingPlanId = planId;
+      activePlanType = type === 'workout' ? 'workout' : 'plan';
+
+      const isWorkout = activePlanType === 'workout';
+      const titleEl = document.getElementById('planModalTitle');
+      const inputEl = document.getElementById('planTitleInput');
+      const colorRow = document.getElementById('planColorRow');
+      const delBtn = document.getElementById('deletePlanBtn');
+
+      colorRow.style.display = isWorkout ? 'none' : 'block';
+
+      if (planId) {
+        const p = state.plans.find(x => x.id === planId);
+        if (!p) return;
+        titleEl.textContent = isWorkout ? 'Редактировать треню' : 'Редактировать';
+        inputEl.value = p.title;
+        document.getElementById('planTimeInput').value = p.time || '';
+        selectedPlanColor = p.color || 'none';
+        delBtn.style.display = 'inline-block';
+      } else {
+        titleEl.textContent = isWorkout ? 'Новая треня' : 'Добавить в расписание';
+        inputEl.value = isWorkout ? 'треня' : '';
+        document.getElementById('planTimeInput').value = '';
+        selectedPlanColor = isWorkout ? 'blue' : 'none';
+        delBtn.style.display = 'none';
+      }
+      updateColorPickerUI('planColorPicker', selectedPlanColor);
+      document.getElementById('planModal').classList.add('open');
+    }
+
+    function updateColorPickerUI(containerId, color) {
+      document.querySelectorAll(`#${containerId} .color-opt`).forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.color === color);
+      });
+    }
+
+    // Рендер финансов
+    function renderFinance() {
+      const mon = getMonday(0);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const weekFrom = toISO(mon);
+      const weekTo = toISO(sun);
+
+      const now = new Date();
+      const monthFrom = toISO(new Date(now.getFullYear(), now.getMonth(), 1));
+      const monthTo = toISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+
+      const calc = (from, to) => {
+        const items = state.lessons.filter(l => l.done && l.date >= from && l.date <= to);
+        return {
+          sum: items.reduce((acc, x) => acc + Number(x.price || 0), 0),
+          count: items.length
+        };
+      };
+
+      const w = calc(weekFrom, weekTo);
+      const m = calc(monthFrom, monthTo);
+      document.getElementById('finWeekDone').textContent = formatMoney(w.sum);
+      document.getElementById('finWeekSub').textContent = `${w.count} ур.`;
+      document.getElementById('finMonthDone').textContent = formatMoney(m.sum);
+      document.getElementById('finMonthSub').textContent = `${m.count} ур.`;
+
+      const fInput = document.getElementById('finFromDate');
+      const tInput = document.getElementById('finToDate');
+      if (!fInput.value) fInput.value = monthFrom;
+      if (!tInput.value) tInput.value = monthTo;
+
+      const p = calc(fInput.value, tInput.value);
+      document.getElementById('finPeriodDone').textContent = formatMoney(p.sum);
+      document.getElementById('finPeriodSub').textContent = `${p.count} проведённых занятий`;
+    }
+
+    // Рендер учеников и тарифов
+    function renderStudents() {
+      const sList = document.getElementById('studentsList');
+      sList.innerHTML = '';
+      if (state.students.length === 0) {
+        sList.innerHTML = '<div class="empty-day">Пока нет учеников</div>';
+      } else {
+        state.students.forEach(s => {
+          const row = document.createElement('div');
+          row.className = 'student-row';
+          row.innerHTML = `
+            <div class="student-name">${escapeHtml(s.name)}</div>
+            <div class="student-price">${formatMoney(s.price)}</div>
+          `;
+          row.addEventListener('click', () => openStudentModal(s.id));
+          sList.appendChild(row);
+        });
+      }
+
+      const tList = document.getElementById('tariffsList');
+      tList.innerHTML = '';
+      state.tariffs.forEach((t, idx) => {
+        const row = document.createElement('div');
+        row.className = 'tariff-row';
+        row.innerHTML = `
+          <div class="student-name">${escapeHtml(t.name)}</div>
+          <div class="student-price">${formatMoney(t.price)}</div>
+        `;
+        row.addEventListener('click', () => {
+          editingTariffIndex = idx;
+          document.getElementById('tariffNameInput').value = t.name;
+          document.getElementById('tariffPriceInput').value = t.price;
+          document.getElementById('tariffModal').classList.add('open');
+        });
+        tList.appendChild(row);
+      });
+    }
+
+    function openStudentModal(studentId) {
+      editingStudentId = studentId;
+      const chips = document.getElementById('tariffChips');
+      chips.innerHTML = '';
+      state.tariffs.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tariff-chip';
+        b.textContent = `${t.name}: ${formatMoney(t.price)}`;
+        b.addEventListener('click', () => {
+          document.getElementById('studentPriceInput').value = t.price;
+        });
+        chips.appendChild(b);
+      });
+
+      const delBtn = document.getElementById('deleteStudentBtn');
+      if (studentId) {
+        const s = state.students.find(x => x.id === studentId);
+        if (!s) return;
+        document.getElementById('studentModalTitle').textContent = 'Редактировать ученика';
+        document.getElementById('studentNameInput').value = s.name;
+        document.getElementById('studentPriceInput').value = s.price;
+        delBtn.style.display = 'inline-block';
+      } else {
+        document.getElementById('studentModalTitle').textContent = 'Новый ученик';
+        document.getElementById('studentNameInput').value = '';
+        document.getElementById('studentPriceInput').value = state.tariffs[0]?.price || 1500;
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('studentModal').classList.add('open');
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screenId));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === screenId));
+      if (screenId === 'screenFinance') renderFinance();
+      if (screenId === 'screenStudents') renderStudents();
+    }
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      state = loadState();
+      applyTheme();
+      renderWeek();
+      renderFinance();
+      renderStudents();
+
+      // Навигация
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+      });
+
+      // Тема
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Недели
+      document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        currentWeekOffset--;
+        renderWeek();
+      });
+      document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        currentWeekOffset++;
+        renderWeek();
+      });
+
+      // Свайпы по неделям
+      let touchStartX = 0;
+      const weekEl = document.getElementById('screenWeek');
+      weekEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+      weekEl.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 65) {
+          currentWeekOffset += dx < 0 ? 1 : -1;
+          renderWeek();
+        }
+      }, { passive: true });
+
+      // Цветовые пикеры
+      document.querySelectorAll('#lessonColorPicker .color-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedLessonColor = btn.dataset.color;
+          updateColorPickerUI('lessonColorPicker', selectedLessonColor);
+        });
+      });
+      document.querySelectorAll('#planColorPicker .color-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPlanColor = btn.dataset.color;
+          updateColorPickerUI('planColorPicker', selectedPlanColor);
+        });
+      });
+
+      // Сохранение урока
+      document.getElementById('lessonForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const studentId = document.getElementById('lessonStudentSelect').value;
+        const student = state.students.find(s => s.id === studentId);
+        if (!student) return;
+        const time = document.getElementById('lessonTimeInput').value || '15:00';
+        const repeat = document.getElementById('lessonRepeatCheck').checked;
+
+        if (editingLessonId) {
+          const l = state.lessons.find(x => x.id === editingLessonId);
+          if (l) {
+            l.studentId = student.id;
+            l.studentName = student.name;
+            l.price = student.price;
+            l.time = time;
+            l.color = selectedLessonColor;
+          }
+          showToast('Занятие обновлено');
+        } else if (repeat) {
+          const seriesId = genId();
+          const base = new Date(activeLessonDate + 'T12:00:00');
+          for (let w = 0; w < 12; w++) {
+            const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + w * 7);
+            state.lessons.push({
+              id: genId(),
+              studentId: student.id,
+              studentName: student.name,
+              price: student.price,
+              date: toISO(d),
+              time,
+              done: false,
+              color: selectedLessonColor,
+              seriesId
+            });
+          }
+          showToast('Добавлено на 12 недель вперёд');
+        } else {
+          state.lessons.push({
+            id: genId(),
+            studentId: student.id,
+            studentName: student.name,
+            price: student.price,
+            date: activeLessonDate,
+            time,
+            done: false,
+            color: selectedLessonColor,
+            seriesId: null
+          });
+          showToast('Занятие добавлено');
+        }
+        saveState();
+        document.getElementById('lessonModal').classList.remove('open');
+        renderWeek();
+        renderFinance();
+      });
+
+      document.getElementById('deleteLessonBtn').addEventListener('click', () => {
+        state.lessons = state.lessons.filter(x => x.id !== editingLessonId);
+        saveState();
+        document.getElementById('lessonModal').classList.remove('open');
+        renderWeek();
+        renderFinance();
+        showToast('Занятие удалено');
+      });
+
+      document.getElementById('cancelLessonBtn').addEventListener('click', () => {
+        document.getElementById('lessonModal').classList.remove('open');
+      });
+
+      // Сохранение плана / трени
+      document.getElementById('planForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('planTitleInput').value.trim();
+        const time = document.getElementById('planTimeInput').value;
+        if (!title) return;
+        const isWorkout = activePlanType === 'workout';
+
+        if (editingPlanId) {
+          const p = state.plans.find(x => x.id === editingPlanId);
+          if (p) {
+            p.title = title;
+            p.time = time;
+            p.type = activePlanType;
+            p.color = isWorkout ? 'blue' : selectedPlanColor;
+          }
+          showToast(isWorkout ? 'Треня обновлена' : 'Сохранено');
+        } else {
+          state.plans.push({
+            id: genId(),
+            title,
+            date: activePlanDate,
+            time,
+            type: activePlanType,
+            color: isWorkout ? 'blue' : selectedPlanColor
+          });
+          showToast(isWorkout ? 'Треня добавлена' : 'Добавлено');
+        }
+        saveState();
+        document.getElementById('planModal').classList.remove('open');
+        renderWeek();
+      });
+
+      document.getElementById('deletePlanBtn').addEventListener('click', () => {
+        state.plans = state.plans.filter(x => x.id !== editingPlanId);
+        saveState();
+        document.getElementById('planModal').classList.remove('open');
+        renderWeek();
+        showToast('Удалено');
+      });
+
+      document.getElementById('cancelPlanBtn').addEventListener('click', () => {
+        document.getElementById('planModal').classList.remove('open');
+      });
+
+      // Ученики
+      document.getElementById('addStudentBtn').addEventListener('click', () => openStudentModal(null));
+      document.getElementById('studentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('studentNameInput').value.trim();
+        const price = Number(document.getElementById('studentPriceInput').value) || 0;
+        if (!name) return;
+
+        if (editingStudentId) {
+          const s = state.students.find(x => x.id === editingStudentId);
+          if (s) {
+            s.name = name;
+            s.price = price;
+          }
+          showToast('Ученик обновлён');
+        } else {
+          state.students.push({ id: genId(), name, price });
+          showToast('Ученик добавлен');
+        }
+        saveState();
+        document.getElementById('studentModal').classList.remove('open');
+        renderStudents();
+      });
+
+      document.getElementById('deleteStudentBtn').addEventListener('click', () => {
+        state.students = state.students.filter(x => x.id !== editingStudentId);
+        saveState();
+        document.getElementById('studentModal').classList.remove('open');
+        renderStudents();
+        showToast('Ученик удалён');
+      });
+
+      document.getElementById('cancelStudentBtn').addEventListener('click', () => {
+        document.getElementById('studentModal').classList.remove('open');
+      });
+
+      // Тарифы
+      document.getElementById('tariffForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('tariffNameInput').value.trim();
+        const price = Number(document.getElementById('tariffPriceInput').value) || 0;
+        if (editingTariffIndex !== null && state.tariffs[editingTariffIndex]) {
+          state.tariffs[editingTariffIndex] = { name, price };
+          saveState();
+          renderStudents();
+          showToast('Тариф обновлён');
+        }
+        document.getElementById('tariffModal').classList.remove('open');
+      });
+
+      document.getElementById('cancelTariffBtn').addEventListener('click', () => {
+        document.getElementById('tariffModal').classList.remove('open');
+      });
+
+      // Фильтр периода финансов
+      document.getElementById('finFromDate').addEventListener('change', renderFinance);
+      document.getElementById('finToDate').addEventListener('change', renderFinance);
+    });
+  </script>
+</body>
+</html>
