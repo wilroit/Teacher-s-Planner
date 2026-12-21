@@ -1,0 +1,6 @@
+{
+"appId": "com.tutor.scrapbookplanner",
+"appName": "Еженедельник",
+"webDir": "www",
+"bundledWebRuntime": false
+}
